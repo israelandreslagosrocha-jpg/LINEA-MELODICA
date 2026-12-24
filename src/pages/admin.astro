@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/dm-sans/wght.css'
+import '@fontsource-variable/bricolage-grotesque/wght.css'
+import '../styles/site.css'
+---
+<!doctype html><html lang="es-CL"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Revisar opiniones · Línea Melódica</title>
+</head><body><main>
+<a href="/">← Línea Melódica</a>
+<h1>Opiniones</h1>
+<form method="post"><label>Clave de administración<input type="password" required autocomplete="current-password"/></label><button class="cta">Entrar</button></form>
+<p role="status"></p>
+<div id="panel" hidden><div class="barra">
+<select aria-label="Estado"><option value="pendiente">Pendientes</option><option value="aprobada">Publicadas</option><option value="rechazada">Rechazadas</option><option value="privada">Privadas</option></select>
+<button id="salir">Cerrar sesión</button></div>
+<div id="lista"></div></div>
+</main></body></html>
+<script>
+import {opiniones,type Opinion} from '../data/opiniones'
+const form=document.querySelector('form')!, panel=document.querySelector<HTMLElement>('#panel')!
+const lista=document.querySelector('#lista')!, filtro=document.querySelector('select')!, info=document.querySelector('p')!
+let items:Opinion[]=[]
+function render(){
+ lista.replaceChildren()
+ for(const t of items.filter(x=>x.estado===filtro.value)){
+  const card=document.createElement('article')
+  const name=document.createElement('h3'), quote=document.createElement('p')
+  name.textContent=[t.artista,t.rol,t.cancion].filter(Boolean).join(' · ')
+  quote.textContent=t.opinion
+  card.append(name,quote)
+  if(t.estado!=='privada'){
+   for(const [estado,label] of [['aprobada','Aprobar'],['rechazada',t.estado==='aprobada'?'Retirar de portada':'Rechazar']]){
+    if(t.estado===estado)continue
+    const b=document.createElement('button')
+    b.textContent=label
+    if(estado==='aprobada')b.className='cta'
+    b.onclick=()=>cargar('moderar',{id:t.id,estado})
+    card.append(b)
+   }
+  }
+  lista.append(card)
+ }
+ if(!lista.childElementCount)lista.textContent='Sin opiniones en esta sección.'
+}
+async function cargar(accion='lista',data?:Record<string,unknown>){
+ try{
+  items=await opiniones(accion,data)
+  panel.hidden=false;form.hidden=true;form.reset()
+  info.textContent=accion==='moderar'?'Cambio guardado.':'Las opiniones privadas no se pueden publicar.'
+  render()
+ }catch(e){info.textContent=(e as Error).message;panel.hidden=true;form.hidden=false;lista.replaceChildren()}
+}
+form.onsubmit=e=>{e.preventDefault();cargar('entrar',{clave:form.querySelector('input')!.value})}
+filtro.onchange=render
+document.querySelector<HTMLButtonElement>('#salir')!.onclick=async()=>{await opiniones('salir',{});location.reload()}
+</script>
+<style>
+main{width:min(90%,760px);margin:48px auto}h1{font-size:clamp(42px,7vw,70px)}
+input,select{display:block;color:inherit;background:var(--brown);border:1px solid var(--copper);font:inherit;padding:14px;border-radius:12px}
+input{width:100%;margin:10px 0 18px}button{margin-right:16px}
+.barra{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+article{padding:22px;background:var(--brown);border-radius:18px;margin-bottom:18px;overflow-wrap:anywhere}
+article:nth-child(2){border-color:transparent}
+</style>

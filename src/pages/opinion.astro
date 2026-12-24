@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wght.css'
+import '@fontsource-variable/dm-sans/wght.css'
+import '@fontsource/instrument-serif/latin-400-italic.css'
+import '../styles/site.css'
+---
+<!doctype html>
+<html lang="es-CL">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>Tu experiencia | Línea Melódica</title></head>
+<body>
+<main>
+<a class="brand" href="/">Línea Melódica</a>
+<h1>¿Cómo fue <em>trabajar juntos?</em></h1>
+<p>Soy andresromusic. Me gustaría saber cómo te sirvió la partitura o cómo fue derivarme a un artista.</p>
+<form method="post">
+<label>Nombre, banda o estudio<input required maxlength="90" pattern=".*\S.*" id="artista"/></label>
+<label>Participé como<select id="rol" required><option value="">Elige tu rol</option><option>Artista</option><option>Banda</option><option>Productor</option><option>Productora</option><option>Representante</option></select></label>
+<label>Canción o proyecto (opcional)<input maxlength="100" id="cancion"/></label>
+<label>Tu experiencia<textarea required maxlength="450" rows="4" id="opinion"></textarea></label>
+<label class="check"><input id="permiso" type="checkbox"/>Autorizo a Línea Melódica a publicar esta opinión, mi nombre, mi rol y el proyecto indicado en lineamelodica.cl.</label>
+<p>Sin tu autorización, tu opinión será privada. Revisaré las opiniones autorizadas antes de publicarlas.</p>
+<button type="submit" class="cta">Enviar opinión ↗</button>
+</form>
+<output role="status" aria-live="polite"></output>
+</main>
+<script>
+import {opiniones} from '../data/opiniones'
+const form=document.querySelector('form')!
+const output=document.querySelector('output')!
+const button=form.querySelector('button')!
+const field=(id:string)=>document.querySelector<HTMLInputElement>('#'+id)!
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(button.disabled)return
+ const permiso=field('permiso').checked
+ const datos=Object.fromEntries(['artista','rol','cancion','opinion'].map(k=>[k,field(k).value.trim()]))
+ if(!datos.opinion){output.textContent='Escribe tu opinión.';return}
+ button.disabled=true
+ output.textContent='Enviando…'
+ try{
+  await opiniones('enviar',{...datos,permiso})
+  form.hidden=true
+  output.textContent=permiso?'¡Gracias! Recibí tu opinión. Aparecerá en la portada si se aprueba.':'¡Gracias! Recibí tu comentario privado. No se publicará.'
+ }catch(err){output.textContent=(err as Error).message;button.disabled=false}
+}
+</script>
+<style>
+form[hidden]{display:none}
+output{display:block;margin-top:20px}
+
+main{max-width:660px;margin:auto;padding:30px 6vw 64px;box-sizing:content-box}
+h1{font-size:clamp(46px,6vw,74px);margin:30px 0 20px}
+p{font-size:17px}
+form{display:grid;gap:18px;margin-top:28px}
+label{display:grid;gap:8px}
+select,input,textarea{width:100%;background:var(--brown);color:var(--paper);border:1px solid #987965;border-radius:8px;padding:12px;font:inherit}
+.check{display:flex;gap:14px;align-items:flex-start;line-height:1.5}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--orange);flex:none}
+form p{font-size:15px;margin:0}
+button{justify-content:center}
+output{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--copper)}
+</style></body></html>

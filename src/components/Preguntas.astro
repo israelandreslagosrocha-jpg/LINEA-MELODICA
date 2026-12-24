@@ -1,0 +1,68 @@
+---
+const scd='https://scd.cl/sitio/wp-content/uploads/2026/01/declaracion_de_obra.pdf#page=2'
+const ddi='https://www.propiedadintelectual.gob.cl/servicios/1-inscribe-obras'
+---
+<section id="preguntas" aria-labelledby="faq-title">
+<div class="guia">
+<small>03 &nbsp; / &nbsp; Preguntas frecuentes</small>
+<h2 id="faq-title">Antes de pedir<br/>tu <em>partitura</em></h2>
+<p>¿Vas a declarar tu canción en SCD o a inscribirla en CRIN? Te ayudo a revisar los créditos, preparar los archivos y completar el trámite que corresponda.</p>
+<a href="#asesorias" class="cta">Consultar por asesoría ↗</a>
+</div>
+<div class="lista">
+<details open>
+<summary>¿Qué necesitas para transcribir mi canción?</summary>
+<p>Envíame una grabación de referencia, el título, el nombre artístico y los nombres completos de quienes compusieron la música y escribieron la letra. Si la canción tiene letra, incluye el texto definitivo.</p>
+<p>Escribo la melodía en el pentagrama e indico arriba los acordes donde cambia la armonía. Si hay varias voces, dime cuál quieres que transcriba.</p>
+</details>
+<details>
+<summary>¿Qué pide la SCD para declarar una obra?</summary>
+<p>El formulario de declaración pide el título, los nombres completos de quienes participan, sus funciones y los porcentajes que acordaron. También solicita las firmas, la partitura y la letra si la obra es cantada.</p>
+<p>Si estás postulando como socio, SCD pide la partitura de la línea melódica, la letra por separado cuando corresponda y el audio en MP3 para las obras musicales. Revisa los antecedentes adicionales de tu categoría.</p>
+<a href={scd}>Formulario de declaración de SCD ↗</a>
+<a href="https://scd.cl/sitio/quiero-ser-socio/">Requisitos para ser socio ↗</a>
+</details>
+<details>
+<summary>¿Qué pide CRIN para inscribir mi canción?</summary>
+<p>CRIN es la plataforma del Departamento de Derechos Intelectuales (DDI). Para inscribir la composición, elige la opción de obras. Prepara el título, los datos de autores y titulares, la partitura con la línea melódica y la letra si corresponde. Completa la solicitud, adjunta los archivos y realiza el pago del trámite.</p>
+<p>Si quieres registrar la grabación en sí, elige el trámite de fonograma. Es distinto de inscribir la composición.</p>
+<a href={ddi}>Guía de inscripción de obras del DDI ↗</a>
+<a href="https://www.propiedadintelectual.gob.cl/faq">Preguntas frecuentes del DDI ↗</a>
+</details>
+<details>
+<summary>¿Uso mi nombre completo o mi nombre artístico?</summary>
+<p>Envíame ambos. El nombre artístico identifica al intérprete y los nombres completos permiten distinguir a quienes escribieron la canción. Si quieres inscribir la obra bajo un seudónimo, el DDI pide que esté inscrito o que lo inscribas junto con la obra.</p>
+<a href={ddi}>Cómo inscribir una obra con seudónimo ↗</a>
+</details>
+<details>
+<summary>¿Puedo pedir la partitura si aún no grabo en estudio?</summary>
+<p>Sí. Puedes enviarme una maqueta o una nota de voz donde se escuche bien la melodía. Lo importante es que mantengas esa línea melódica en la versión final. Si cambias las notas o el ritmo del coro, por ejemplo, habrá que revisar esos compases.</p>
+</details>
+<details>
+<summary>¿Por qué se omiten algunas introducciones y partes instrumentales?</summary>
+<p>En una línea melódica vocal, la partitura sigue lo que cantas. Si la voz entra después de ocho compases de introducción, podemos empezar en esa entrada. Así evitamos ocho compases de silencios con acordes encima.</p>
+</details>
+<details>
+<summary>¿Qué necesito si mi banda va a tocar la canción completa?</summary>
+<p>El esquema armónico de canciones indica el orden y la duración de cada sección, los cambios de acordes, las repeticiones y los cortes. También marca los obligados rítmicos, esos acentos que los músicos deben tocar juntos.</p>
+<a href="#esquema">Ver el servicio de esquema armónico ↓</a>
+</details>
+</div>
+</section>
+<style>
+#preguntas{display:grid;grid-template-columns:2fr 3fr;gap:6vw;background:var(--paper);color:var(--black)}
+small,em{color:#964009}
+p{color:#62432f;max-width:58ch}
+.guia p{margin:24px 0}
+.lista{border-top:1px solid #aa7956}
+details{border-bottom:1px solid #bf9979;padding:0 0 4px}
+details[open]{padding-bottom:22px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:22px 0;cursor:pointer;list-style:none;font:650 clamp(20px,1.7vw,28px)/1.15 'Bricolage Grotesque Variable',sans-serif;letter-spacing:-.025em}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';color:#963c04;font:400 30px/1 sans-serif}
+details[open] summary:after{content:'−'}
+.lista p{margin:0 0 12px}
+.lista a{margin-right:18px;color:#883806;text-decoration:underline;text-underline-offset:4px}
+.lista a:hover{color:var(--black)}
+@media(max-width:900px){#preguntas{grid-template-columns:1fr;gap:32px}}
+</style>

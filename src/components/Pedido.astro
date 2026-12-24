@@ -1,0 +1,185 @@
+---
+import servicios from '../data/servicios.json'
+import {correo} from '../data/pedido.mjs'
+const flow=import.meta.env.PUBLIC_PEDIDOS==='flow'
+---
+<dialog data-canal={flow?"flow":"whatsapp"} id="pedido" aria-labelledby="titulo-pedido">
+<div class="panel">
+<button class="cerrar" type="button" aria-label="Cerrar solicitud">×</button>
+<small>Línea Melódica · Solicitud</small>
+<h2 id="titulo-pedido">Tu canción</h2>
+<form method="post">
+<label>¿Qué necesitas?
+<select name="servicio">{Object.entries(servicios).map(([id,s])=><option value={id}>{s.nombre}</option>)}</select>
+</label>
+<fieldset><legend>¿Para cuándo la quieres?</legend><div id="planes"></div></fieldset>
+<p id="aviso"></p>
+<div class="campos">
+<label>Nombre de artista<input name="artista" required maxlength="90" pattern=".*\S.*" autocomplete="nickname"/></label>
+<label>Nombre completo<input name="nombre" required maxlength="120" pattern=".*\S.*" autocomplete="name"/></label>
+<label>Título de la canción<input name="titulo" required pattern=".*\S.*" maxlength="140"/></label>
+<label>Correo de contacto<input name="email" required maxlength="200" type="email" autocomplete="email"/></label>
+</div>
+{flow && <label class="archivo">Audio de referencia · MP3<input type="file" name="audio" accept=".mp3,audio/mpeg" required/></label>}
+<p id="privacidad">{flow?'Hasta 30 MB. Guardamos tu audio de forma privada para trabajar en tu solicitud.':'Revisa y envía el mensaje en WhatsApp. Luego adjunta tu MP3 en el chat para coordinar la entrega y el pago.'}</p>
+<div class="total"><strong>Total · CLP</strong><output id="valor"></output></div>
+<p>{flow?'Solo boleta · ':''}{correo}</p>
+<button class="cta enviar">{flow?'Continuar al pago con Flow':'Continuar por WhatsApp ↗'}</button>
+<p role="status" id="mensaje"></p>
+</form>
+<div class="resultado" hidden>
+<p id="detalle"></p>
+<a class="cta aviso-wa" target="_blank" rel="noopener" hidden></a>
+<button type="button" class="revisar" hidden>Revisar estado</button>
+</div>
+</div>
+</dialog>
+<script>
+import servicios from '../data/servicios.json'
+import {precio,plazo,tarde,whatsapp} from '../data/pedido.mjs'
+const dialog=document.querySelector<HTMLDialogElement>('#pedido')!
+const pick=<T extends HTMLElement=HTMLElement>(selector:string)=>dialog.querySelector<T>(selector)!
+const form=pick<HTMLFormElement>('form')
+const servicio=pick<HTMLSelectElement>('select')
+const flow=dialog.dataset.canal==='flow'
+const archivo=dialog.querySelector<HTMLInputElement>('[name=audio]')
+const enviar=pick<HTMLButtonElement>('.enviar')
+const titulo=pick('h2')
+const mensaje=pick('#mensaje')
+const planes=pick('#planes')
+const resultado=pick('.resultado')
+const wa=pick<HTMLAnchorElement>('.aviso-wa')
+const revisar=pick<HTMLButtonElement>('.revisar')
+let ocupado=false
+let timer:number
+function actualiza(){
+ const horas=form.querySelector<HTMLInputElement>('input[name=horas]:checked')!.value
+ const tarifa=servicios[servicio.value as keyof typeof servicios].planes as Record<string,number>
+ pick('#valor').textContent=precio(tarifa[horas])
+ const coordinar=horas==='24'&&tarde()
+ pick('#aviso').textContent=horas==='24'?'Desde las 16:00 de Chile, confirmamos el horario contigo antes del pago.':horas==='0'?'Coordinaremos la asesoría contigo.':flow?'El plazo comienza con la confirmación del pago.':'Confirma la fecha de entrega y el pago por WhatsApp.'
+ enviar.textContent=!flow?'Continuar por WhatsApp ↗':coordinar?'Solicitar confirmación de horario':'Continuar al pago con Flow'
+}
+function opciones(preferido=''){
+ const asesor=['scd','crin'].includes(servicio.value)
+ if(archivo){
+  archivo.required=!asesor
+  pick('.archivo').firstChild!.textContent='Audio de referencia · MP3'+(asesor?' opcional':'')
+ }else{
+  pick('#privacidad').textContent=asesor?'Revisa y envía el mensaje en WhatsApp para coordinar la asesoría y el pago.':'Revisa y envía el mensaje en WhatsApp. Luego adjunta tu MP3 en el chat. El audio no se sube a la web.'
+ }
+ pick('legend').textContent=asesor?'Asesoría':'¿Para cuándo la quieres?'
+ const tarifas=servicios[servicio.value as keyof typeof servicios].planes
+ planes.replaceChildren()
+ for(const [h,n] of Object.entries(tarifas)){
+  const label=document.createElement('label'),radio=document.createElement('input'),amount=document.createElement('strong')
+  radio.type='radio';radio.name='horas';radio.value=h
+  radio.checked=h===(preferido||('72' in tarifas?'72':'0'))
+  amount.textContent=precio(n)
+  label.append(radio,plazo[h as keyof typeof plazo],amount)
+  planes.append(label)
+ }
+ actualiza()
+}
+servicio.onchange=()=>opciones()
+planes.onchange=actualiza
+document.querySelectorAll<HTMLElement>('[data-pedir]').forEach(b=>b.onclick=()=>{
+ if(ocupado)return
+ servicio.value=b.dataset.pedir!
+ opciones(b.dataset.horas)
+ titulo.textContent='Tu canción'
+ form.hidden=false;resultado.hidden=true;mensaje.textContent=''
+ dialog.showModal()
+})
+pick('.cerrar').onclick=()=>dialog.close()
+dialog.onclose=()=>{clearTimeout(timer)}
+dialog.oncancel=e=>{if(ocupado)e.preventDefault()}
+async function leer(r:Response){
+ if(!r.headers.get('content-type')?.includes('application/json'))throw Error('Pedidos en línea aún no disponibles. Escríbenos a teomusicrecords@gmail.com.')
+ const data=await r.json()
+ if(!r.ok)throw Error(data.error)
+ return data
+}
+function mostrar(data:any){
+ form.hidden=true;resultado.hidden=false
+ titulo.textContent=data.titulo
+ pick('#detalle').textContent=data.detalle
+ wa.hidden=!data.whatsapp
+ if(data.whatsapp){
+  wa.href=data.whatsapp
+  wa.textContent=data.pagado?'Avisar por WhatsApp que estoy solicitando mi canción':'Coordinar horario por WhatsApp'
+ }
+ revisar.hidden=!data.pendiente
+ if(data.pendiente&&dialog.open)timer=window.setTimeout(estado,12000)
+}
+const ref=new URLSearchParams(location.hash.split('?')[1]).get('pedido')
+async function estado(){
+ clearTimeout(timer)
+ try{mostrar(await leer(await fetch('/api/estado/'+ref,{cache:'no-store'})))}
+ catch{mostrar({titulo:'Consulta tu pedido',detalle:'No pudimos consultar el pago. Escríbenos a teomusicrecords@gmail.com con el número de tu pedido.'})}
+}
+revisar.onclick=estado
+if(flow&&ref&&/^[a-f0-9]{48}$/.test(ref)){form.hidden=true;dialog.showModal();estado()}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(ocupado)return
+ if(!flow){
+  const datos=new FormData(form)
+  const campo=(key:string)=>String(datos.get(key)||'').trim()
+  const plan=servicios[servicio.value as keyof typeof servicios]
+  const horas=campo('horas') as keyof typeof plazo
+  const monto=(plan.planes as Record<string,number>)[horas]
+  const texto=[
+   'Hola, quiero solicitar el servicio de '+plan.nombre+'.',
+   'Artista: '+campo('artista'),'Nombre: '+campo('nombre'),'Canción: '+campo('titulo'),
+   'Correo: '+campo('email'),'Plazo: '+plazo[horas],'Valor: '+precio(monto)+' CLP',
+   horas==='24'?'¿Podemos confirmar el horario de entrega antes de pagar?':
+   horas==='0'?'¿Podemos coordinar la asesoría y el pago?':'¿Podemos confirmar la entrega y la forma de pago?'
+  ].join('\n')
+  window.open(whatsapp(texto),'_blank','noopener,noreferrer')
+  return
+ }
+ const audio=archivo?.files?.[0]
+ if(audio&&(!/\.mp3$/i.test(audio.name)||audio.size>30*1024*1024||!audio.size)){mensaje.textContent='Selecciona un MP3 válido de hasta 30 MB.';return}
+ const data=new FormData(form)
+ ocupado=true;enviar.disabled=true;pick<HTMLButtonElement>('.cerrar').disabled=true
+ mensaje.textContent='Preparando tu solicitud…'
+ try{
+  const config=await leer(await fetch('/api/disponibilidad',{cache:'no-store'}))
+  if(!config.activo)throw Error('Flow aún no está habilitado. No se envió tu audio ni se realizó ningún cobro. Escríbenos a teomusicrecords@gmail.com.')
+  mensaje.textContent='Enviando tu solicitud…'
+  const result=await leer(await fetch('/api/pedidos',{method:'POST',body:data}))
+  if(result.url){location.assign(result.url);return}
+  mostrar(result)
+ }catch(err){mensaje.textContent=err instanceof Error?err.message:'No se pudo enviar la solicitud.'}
+ finally{ocupado=false;enviar.disabled=false;pick<HTMLButtonElement>('.cerrar').disabled=false}
+}
+</script>
+<style>
+[hidden]{display:none!important}
+:global(body:has(#pedido[open])){overflow:hidden}
+dialog{width:min(680px,96vw);max-height:94dvh;background:var(--brown);color:var(--paper);border:1px solid #ffab6844;padding:0;border-radius:26px;overscroll-behavior:contain}
+dialog::backdrop{background:#0b0604cc;backdrop-filter:blur(6px)}
+.panel{padding:clamp(20px,4vw,38px)}
+.cerrar{position:absolute;right:14px;top:10px;font:32px/1 sans-serif;width:44px;justify-content:center}
+h2{font-size:clamp(36px,5vw,52px);margin:12px 0 22px}
+label,legend{font-weight:600;font-size:15px}
+label{display:grid;gap:7px;min-width:0}
+input,select{font:400 16px 'DM Sans Variable',sans-serif;width:100%;min-width:0;padding:11px;border-radius:10px;border:1px solid #fca76a66;background:#100c0a;color:var(--paper)}
+input::file-selector-button{background:var(--paper);border:0;padding:6px;border-radius:6px;margin-right:12px;cursor:pointer}
+.campos,#planes{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-bottom:16px}
+fieldset{margin:20px 0 0;padding:0;border:none;min-width:0}
+#planes{grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px;margin:8px 0 0}
+#planes :global(label){display:flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:pointer;padding:12px;border-radius:12px;border:1px solid #fff3;font-size:15px}
+#planes :global(input){width:16px;margin:0;accent-color:var(--orange)}
+#planes :global(strong){width:100%;font-size:21px}
+#planes :global(label:has(:checked)){background:#ff741719;border-color:var(--orange)}
+p{font-size:14px;line-height:1.45;margin:10px 0 16px}
+.total{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #fff3;padding-top:14px}
+#valor{font-weight:750;font-size:28px;color:var(--copper)}
+.cta{width:100%;justify-content:center;text-align:center}
+#mensaje{color:var(--copper);margin-bottom:0}
+#detalle{font-size:18px}
+button:disabled{opacity:.65}
+@media(max-width:540px){.campos,#planes{grid-template-columns:1fr}#planes :global(strong){width:auto;margin-left:auto;font-size:18px}small{letter-spacing:.08em}small:before{display:none}}
+</style>

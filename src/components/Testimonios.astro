@@ -1,0 +1,69 @@
+<section class="vacio" id="testimonios" aria-labelledby="voces">
+<div class="top"><div><small>Opiniones de artistas y productores</small><h2 id="voces">¿Trabajamos juntos?</h2></div>
+<a href="/opinion/">Dejar opinión ↗</a></div>
+<p class="invite">Cuéntame cómo te sirvió la partitura o cómo fue recomendarme a un artista.</p>
+<div hidden class="carousel" role="region" aria-label="Opiniones de clientes" aria-roledescription="carrusel" tabindex="0">
+<div class="track"></div>
+<template><figure><blockquote></blockquote><figcaption><strong></strong><span></span></figcaption></figure></template>
+<div class="controls" hidden>
+<button aria-label="Opinión anterior">←</button><output aria-live="polite"></output><button aria-label="Opinión siguiente">→</button>
+</div></div>
+</section>
+<script>
+import {opiniones,type Opinion} from '../data/opiniones'
+async function cargar(){
+ const box=document.querySelector<HTMLElement>('#testimonios .carousel')!
+ const track=box.querySelector<HTMLElement>('.track')!
+ const citas:Opinion[]=await opiniones('publicas')
+ if(!citas.length)return
+ const section=box.closest('section')!
+ section.classList.remove('vacio')
+ section.querySelector('h2')!.textContent='Quienes han trabajado conmigo'
+ section.querySelector<HTMLElement>('.invite')!.hidden=true
+ box.hidden=false
+ box.querySelector<HTMLElement>('.controls')!.hidden=citas.length<2
+ citas.forEach((t,i)=>{
+  const figura=box.querySelector('template')!.content.firstElementChild!.cloneNode(true) as HTMLElement
+  figura.setAttribute('aria-label',(i+1)+' de '+citas.length)
+  figura.querySelector('blockquote')!.textContent=t.opinion
+  figura.querySelector('strong')!.textContent=t.artista
+  figura.querySelector('span')!.textContent=[t.rol,t.cancion].filter(Boolean).join(' · ')
+  track.append(figura)
+ })
+ const count=citas.length
+ const output=box.querySelector('output')!
+ output.value='1 / '+count
+ const current=()=>Math.round(track.scrollLeft/track.clientWidth)
+ function move(step:number){
+  track.scrollTo({left:((current()+step+count)%count)*track.clientWidth})
+ }
+ box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>move(i?1:-1))
+ box.onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+ }
+ track.onscroll=()=>{if(output)output.value=(current()+1)+' / '+count}
+}
+cargar().catch(()=>{})
+</script>
+<style>
+[hidden]{display:none!important}figcaption strong{color:inherit}
+section{background:var(--brown)}
+.vacio{padding-block:clamp(30px,4vw,60px)}
+.vacio h2{font-size:clamp(34px,3.4vw,54px);margin-top:14px}
+.invite{margin:14px 0 0;max-width:62ch}
+.vacio a{background:var(--orange);color:var(--black);border-color:transparent}
+.vacio a:hover{background:var(--copper)}
+.top,.controls{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+a,button{border:1px solid #ffab6899;border-radius:40px;padding:0 20px;color:var(--copper)}
+a:hover,button:hover{background:var(--copper);color:var(--black)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+@media(prefers-reduced-motion:no-preference){.track{scroll-behavior:smooth}}
+figure{box-sizing:border-box;flex:0 0 100%;min-width:0;scroll-snap-align:start;margin:36px 0 0;background:linear-gradient(115deg,#ff7622,#ffbc72);color:var(--black);border-radius:26px;padding:clamp(25px,5vw,80px);overflow-wrap:anywhere;position:relative;isolation:isolate;overflow:hidden}
+figure:before{content:'“';position:absolute;font:italic 35rem/.98 'Instrument Serif',serif;top:-40px;right:7%;opacity:.12;z-index:-1}
+figure:nth-child(3n+2){background:linear-gradient(110deg,#c8a5ff,#ffac95)}
+figure:nth-child(3n){background:linear-gradient(110deg,#ff9786,#ffda74)}
+blockquote{font:italic clamp(33px,4.4vw,72px)/1.08 'Instrument Serif',serif;margin:0 0 28px;color:inherit;max-width:34ch}
+figcaption{font-weight:800;font-size:22px}
+span{display:block;font:500 17px/1.5 'DM Sans Variable',sans-serif;max-width:46ch}
+.controls{justify-content:center;margin-top:22px}button{font-size:25px}
+</style>

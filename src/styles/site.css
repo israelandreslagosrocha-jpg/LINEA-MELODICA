@@ -1,0 +1,62 @@
+:root{--black:#100c0a;--brown:#1c1511;--orange:#ff7417;--copper:#ffab68;--paper:#fff4e3;--muted:#c9bdb3;--pad:max(6vw,(100vw - 1380px)/2);font:16px 'DM Sans Variable',sans-serif;background:var(--black);color:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,h3{margin:0}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;background:none;border:0;padding:0;display:inline-flex;align-items:center;min-height:44px;gap:10px;font-weight:600}
+a:hover,button:hover{color:var(--copper)}
+:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+header,nav,.actions{display:flex;align-items:center;gap:3vw}
+header{margin:0 var(--pad);justify-content:space-between;height:96px;border-bottom:1px solid #fff2;position:relative;z-index:1}
+.brand,h1,h2,b{font-family:'Bricolage Grotesque Variable',sans-serif;letter-spacing:-.055em}
+.brand{font-size:26px;font-weight:750}
+.brand svg,em,.listen span{color:var(--orange)}
+nav,.actions,.cta{font-size:15px}
+nav a:last-child,#animate{border:1px solid #fff3;border-radius:50px;padding:0 20px}
+section,footer{padding:85px var(--pad)}
+.hero{overflow:hidden;display:grid;grid-template-columns:48% 52%;align-content:center;min-height:clamp(650px,76svh,880px);position:relative;isolation:isolate;padding-block:76px 92px}
+small{font-size:12px;text-transform:uppercase;letter-spacing:.19em;font-weight:700;color:var(--copper)}
+small:before{content:'';display:inline-block;width:36px;height:2px;vertical-align:middle;background:var(--orange);margin-right:14px}
+h1{font-size:clamp(72px,7.95vw,126px);line-height:.94;margin:32px 0;font-weight:680}
+em{font:italic 1.18em/.88 'Instrument Serif',serif;letter-spacing:-.035em}
+p{font-size:clamp(17px,1.33vw,21px);line-height:1.55;color:var(--muted)}
+strong{color:var(--paper)}
+.intro p{max-width:25em;margin:0 0 32px}
+.actions{gap:28px;flex-wrap:wrap}
+.cta{display:inline-flex;border-radius:50px;padding:17px 25px;background:var(--orange);color:var(--black);font-weight:750}
+.cta:hover{background:var(--copper);color:var(--black)}
+.listen span{display:grid;place-items:center;border:1px solid #ff741788;width:34px;height:34px;border-radius:50%;font-size:12px}
+.stage{grid-area:1/2/3/3;align-self:center;position:relative;aspect-ratio:16/10;z-index:-1}
+video,.stage .score{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:opacity .65s}
+video{width:155%;mask-image:radial-gradient(ellipse 49% 48%,black 50%,transparent 100%);pointer-events:none}
+.score{width:100%}
+.stage .score{opacity:0;color:var(--copper);filter:drop-shadow(0 0 9px #ff741799)}
+.final video{opacity:0}
+.final .score{opacity:1}
+#animate{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--muted)}
+#muestra{background:var(--paper);color:var(--black);display:grid;align-items:center;grid-template-columns:45% 55%}
+#muestra small,#muestra p{color:#674634}
+.active{color:#c44a00}
+h2{font-size:clamp(40px,4.5vw,76px);line-height:1;margin-top:25px}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:50px 0}
+article{border-top:2px solid #fff4;padding-top:24px}
+article:nth-child(2){border-color:var(--orange);color:var(--copper)}
+b{display:block;font-size:42px;margin-top:15px}
+#contacto{background:var(--brown)}
+footer{font-size:14px;color:var(--muted);padding-block:36px}
+@media(max-width:900px){
+header{height:75px}.brand{font-size:21px;gap:6px}.brand svg{width:30px}nav a:not(:last-child){display:none}nav a:last-child{padding:0 10px}nav{font-size:13px}
+section,.hero{padding-block:48px}
+.hero,#muestra,.prices{display:block}
+h1{font-size:min(16vw,99px);margin:24px 0 0}
+.stage{margin:0 auto 24px;max-width:520px;aspect-ratio:1.85}
+video,.stage .score{top:39%}
+video{width:135%}
+#animate{min-height:44px;font-size:12px;border:0}
+.actions{gap:14px}.intro p{margin-bottom:22px}
+#muestra .score{margin-top:44px}article{margin-top:32px}
+}
+@media(max-width:540px){.actions{flex-direction:column}.cta{width:100%;justify-content:center}small{font-size:10px}nav a:nth-child(2){display:none}}
+@media(prefers-reduced-motion:reduce){video,.stage .score{transition:none}#animate{display:none}}
+.cuarteto{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,4vw,56px);margin-top:42px;background:var(--brown);border:1px solid #ffab6855;border-radius:24px}
+.cuarteto div{flex:1 1 420px;min-width:0}
+.cuarteto h3{font:650 clamp(28px,3.3vw,50px)/1.07 'Bricolage Grotesque Variable',sans-serif;letter-spacing:-.045em;margin-top:18px}
+.cuarteto p{margin-bottom:0;max-width:55ch}

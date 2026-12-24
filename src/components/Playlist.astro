@@ -1,0 +1,160 @@
+---
+import canciones from '../data/canciones.json'
+import nube from '../data/recortes.json'
+const publicados:Record<string,string>=nube
+import { readFileSync } from 'node:fs'
+const locales: Record<string,string> = process.env.PREVIEW_PARTITURAS==='1'
+ ? JSON.parse(readFileSync('privado/cabeceras.json','utf8')) : {}
+interface Tema {
+ cabecera?: {imagen:string; autorizada:boolean}
+ titulo:string; artista:string; trabajo?:string; enlaces:Record<string,string>
+ muestra?:{audio:string; partitura:string; descripcion:string; autorizada:boolean}
+}
+const temas=(canciones.filter(t=>t.estado==='Confirmado') as Tema[]).map(t=>{
+ const id=t.artista+' | '+t.titulo
+ const key=locales[id]
+ const cdn=publicados[id]
+ if(cdn && !cdn.startsWith('https://res.cloudinary.com/dhgifjpkh/image/upload/'))throw Error('URL de recorte inválida')
+ const imagen=cdn || (t.cabecera?.autorizada===true ? t.cabecera.imagen :
+   key && /^lm-\d+$/.test(key) ? '/recortes/'+key+'.png' : undefined)
+ return {...t,imagen}
+}).sort((a,b)=>Number(!!b.imagen)-Number(!!a.imagen))
+for(const t of temas){
+ const links=Object.values(t.enlaces)
+ if(!t.artista.trim()||!t.titulo.trim()||!links.length||links.some(url=>new URL(url).protocol!=='https:')) throw Error('Revisar artista, título y enlaces HTTPS de '+t.titulo)
+}
+---
+<section id="muestra">
+<small>01 &nbsp; / &nbsp; Playlist</small>
+<h2>Transcripciones y arreglos</h2>
+{(import.meta.env.PUBLIC_FLOWERS_URL?.trim()||process.env.PREVIEW_FLOWERS==='1') && <a class="ver-ejemplo" href="#ejemplo">VER UN EJEMPLO</a>}
+{temas.length > 0 && <div class="buscador" hidden>
+<input type="search" aria-label="Buscar artista o canción" placeholder="Buscar artista o canción" />
+<output aria-live="polite"></output>
+<div class="acciones">
+<button type="button" class="giro">Pausar giro</button>
+<button type="button" class="mezclar"><span aria-hidden="true">↻</span> Mezclar</button>
+</div>
+</div>}
+{!temas.length && <p>Próximamente podrás escuchar las canciones y seguir fragmentos en la partitura.</p>}
+{temas.map((t,i)=><article data-busqueda={t.artista+" "+t.titulo}>
+<div class:list={['row',{ilustrada:t.imagen}]}><div class="credito">{t.trabajo && <span>{t.trabajo}</span>}<h3>{t.titulo}</h3><p>{t.artista}</p></div>
+{t.imagen && <img class="inicio" src={t.imagen} width="1200" height="340" loading="lazy" decoding="async" alt={`Encabezado y primeros compases de ${t.titulo}, ${t.artista}`}/>}
+<div class="links">{Object.entries(t.enlaces).map(([nombre,url])=><a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Escuchar ${t.titulo} en ${nombre} (nueva pestaña)`}>{nombre} ↗</a>)}</div></div>
+{t.muestra?.autorizada && <details>
+<summary>Escuchar con partitura</summary>
+<p id={`clip-${i}`}>{t.muestra.descripcion}</p>
+<img loading="lazy" src={t.muestra.partitura} alt={`Partitura de ${t.titulo}, ${t.muestra.descripcion}`}/>
+<audio controls preload="none" aria-describedby={`clip-${i}`} src={t.muestra.audio}></audio>
+</details>}
+</article>)}
+<button hidden type="button" class="mas">Ver más canciones</button>
+</section>
+<script>
+const section=document.querySelector('#muestra')!
+const box=section.querySelector<HTMLElement>('.buscador')
+if(box){
+ const input=box.querySelector('input')!
+ const count=box.querySelector('output')!
+ const more=section.querySelector<HTMLButtonElement>('.mas')!
+ const rows=Array.from(section.querySelectorAll<HTMLElement>('article'))
+ const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
+ const toggle=box.querySelector<HTMLButtonElement>('.giro')!
+ const mix=box.querySelector<HTMLButtonElement>('.mezclar')!
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const illustrated=rows.filter(r=>r.querySelector('.inicio'))
+ const rest=rows.filter(r=>!r.querySelector('.inicio'))
+ const deck=illustrated.length>=4 ? illustrated : rows
+ const size=Math.min(3,deck.length)
+ let limit=size, paused=motion.matches, visible=false, last=Date.now()
+ function shuffle(list:HTMLElement[]){
+  for(let i=list.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[list[i],list[j]]=[list[j],list[i]]
+  }
+ }
+ function render(animate=false){
+  const query=normalize(input.value)
+  const matches=rows.filter(r=>normalize(r.dataset.busqueda||'').includes(query))
+  const shown=matches.slice(0,limit)
+  for(const row of rows){
+   row.hidden=!shown.includes(row)
+   if(row.hidden)row.querySelector('audio')?.pause()
+  }
+  for(const row of shown){
+   section.insertBefore(row,more)
+   if(animate&&!motion.matches)row.animate([{opacity:.15,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'})
+  }
+  const text=matches.length ? shown.length+' de '+matches.length+(matches.length===1?' canción':' canciones') : 'Sin resultados'
+  if(count.textContent!==text)count.textContent=text
+  more.hidden=matches.length<=limit
+  toggle.hidden=!!input.value || limit>size || deck.length<=size
+  toggle.textContent=paused?'Reanudar giro':'Pausar giro'
+  last=Date.now()
+ }
+ function randomize(){
+  if(deck===rows)shuffle(rows)
+  else {
+   shuffle(illustrated)
+   shuffle(rest)
+   rows.splice(0,rows.length,...illustrated,...rest)
+  }
+ }
+ function stop(){paused=true;toggle.textContent='Reanudar giro'}
+ randomize()
+ box.hidden=false
+ input.oninput=()=>{limit=input.value?8:size;render()}
+ more.onclick=()=>{limit+=8;render()}
+ toggle.onclick=()=>{paused=!paused;toggle.textContent=paused?'Reanudar giro':'Pausar giro';last=Date.now()}
+ mix.onclick=()=>{randomize();render(true)}
+ motion.addEventListener('change',()=>{if(motion.matches)stop()})
+ section.addEventListener('pointerdown',e=>{if((e.target as Element).closest('article'))stop()})
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;last=Date.now()}).observe(box)
+ setInterval(()=>{
+  if(!visible||document.hidden||paused||toggle.hidden||Date.now()-last<10000)return
+  if(section.querySelector('article:hover,article:focus-within,details[open],input:focus')){last=Date.now();return}
+  const next=rows.splice(0,size)
+  rows.splice(deck===rows ? rows.length : deck.length-size,0,...next)
+  render(true)
+ },1000)
+ render()
+}
+const players=document.querySelectorAll('audio')
+players.forEach(player=>player.onplay=()=>players.forEach(p=>{if(p!==player)p.pause()}))
+</script>
+<style>
+[hidden]{display:none!important}
+.buscador{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:32px 0 20px}
+input{background:transparent;color:inherit;font:inherit;border:1px solid #996643;border-radius:30px;padding:14px 20px;width:min(100%,420px)}
+input::placeholder{color:#674634}
+.mas{padding:14px 24px;border:0;border-radius:28px;background:var(--orange);color:var(--black);font-weight:700}
+section#muestra{display:block}
+a.ver-ejemplo{margin-top:22px;background:var(--orange);color:var(--black);padding:14px 24px;font-size:14px;letter-spacing:.06em;font-weight:750}
+a.ver-ejemplo:hover{background:var(--black);color:var(--paper)}
+article{border-color:#b18565;padding-block:26px;margin:0;color:var(--black)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
+.acciones button{border:1px solid #a4633a;border-radius:30px;padding:8px 16px;color:var(--black)}
+.acciones .mezclar{background:var(--orange);border-color:var(--orange)}
+.acciones span{color:inherit;margin:0;font-size:21px}
+.acciones button:hover{background:var(--copper)}
+@media(max-width:760px){.acciones{margin-left:0}}
+span{display:block;font-size:14px;font-weight:700;color:#8a390b;margin-bottom:6px}
+.row>div{min-width:0;overflow-wrap:anywhere}
+.row,.links{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h3{font-size:clamp(25px,3vw,42px);margin:0}
+.row p{margin:4px 0}
+a,summary{background:var(--black);color:var(--paper);border-radius:30px;padding:12px 18px;cursor:pointer}
+a:hover,summary:hover{background:var(--orange);color:var(--black)}
+summary{width:fit-content;margin:18px 0}
+img,audio{display:block;width:100%;margin:16px 0}
+.ilustrada{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,1.45fr);gap:16px 0}
+.ilustrada .links{justify-content:flex-start;grid-column:1;gap:8px}
+.ilustrada .credito{align-self:end}
+.ilustrada .links{align-self:start}
+img.inicio{object-fit:contain;height:auto;aspect-ratio:1200/350;grid-column:2;grid-row:1/3;mix-blend-mode:multiply;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 96%,transparent),linear-gradient(#000 85%,transparent);mask-composite:intersect;margin:0}
+@media(max-width:760px){
+.ilustrada{display:flex;align-items:stretch;flex-direction:column}
+.ilustrada .credito,.ilustrada .links{width:100%;align-self:stretch}
+img.inicio{mask-image:linear-gradient(#000 85%,transparent)}
+}
+</style>

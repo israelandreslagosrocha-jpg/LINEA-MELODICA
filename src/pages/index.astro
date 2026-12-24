@@ -1,0 +1,51 @@
+---
+import Testimonios from "../components/Testimonios.astro"
+import Preguntas from '../components/Preguntas.astro'
+import Pedido from '../components/Pedido.astro'
+import servicios from '../data/servicios.json'
+import {precio,plazo,whatsapp,correo} from '../data/pedido.mjs'
+import Hero from '../components/Hero.astro'
+import Ejemplo from '../components/Ejemplo.astro'
+const ejemplo=import.meta.env.PUBLIC_FLOWERS_URL?.trim()||process.env.PREVIEW_FLOWERS==='1'
+import Playlist from '../components/Playlist.astro'
+import '@fontsource-variable/bricolage-grotesque/wght.css'
+import '@fontsource-variable/dm-sans/wght.css'
+import '@fontsource/instrument-serif/latin-400-italic.css'
+import '../styles/site.css'
+---
+<!DOCTYPE html>
+<html lang="es-CL">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Línea Melódica — Transcripción musical por andresromusic</title>
+<meta name="description" content="Transcripción de líneas melódicas para artistas de Chile y otros países. Consulta los plazos y cotiza con andresromusic."/>
+</head>
+<body>
+<header><a class="brand" href="/" aria-label="Línea Melódica, inicio"><svg viewBox="0 0 44 44" width="40" aria-hidden="true">{[6,18,32,21,12,28,16,6].map((h,i)=><path d={`M${4+i*5} ${22-h/2}v${h}`} stroke="currentColor" stroke-width="3" stroke-linecap="round"/>)}</svg>Línea Melódica</a>
+<nav><a href="#testimonios">Opiniones</a><a href="#muestra">Playlist</a>{ejemplo && <a href="#ejemplo">Ejemplo</a>}<a href="#tarifas">Tarifas</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto ↗</a></nav></header>
+<main><Hero/>
+<Testimonios/>
+<Playlist/>
+<Ejemplo/>
+<section id="tarifas"><small>02 &nbsp; / &nbsp; Tarifas en pesos chilenos</small><h2>Elige tu plazo</h2>
+<p>Línea melódica · Valor por canción</p>
+<div class="prices">{([['Programado','168'],['Prioritario','72'],['Express','24']] as const).map(([name,h])=><article>
+<h3>{name}</h3><b>{precio(servicios.melodia.planes[h])}</b><p>{plazo[h]}</p>
+<button class="cta" data-pedir="melodia" data-horas={h}>Elegir {name.toLowerCase()} ↗</button></article>)}</div>
+<p>Para entregas en 24 horas solicitadas desde las 16:00 de Chile, confirmamos el horario antes de cobrar.</p>
+{(['esquema','cuarteto'] as const).map(id=><aside class="cuarteto" id={id}>
+<div><small>Por canción</small><h3>{servicios[id].nombre}</h3>
+<p>{id==='esquema'?'Acordes, introducciones, secciones instrumentales, repeticiones, cortes y obligados rítmicos para tocar la canción completa.':'Transcripción de cuatro voces para tu ensamble vocal.'}</p>
+<p><strong>3 días · {precio(servicios[id].planes[72])} &nbsp; / &nbsp; 1 semana · {precio(servicios[id].planes[168])}</strong></p></div>
+<button class="cta" data-pedir={id}>Solicitar {id} ↗</button>
+</aside>)}
+<div id="asesorias">{(['scd','crin'] as const).map(id=><aside class="cuarteto">
+<div><small>Asesoría · Horario por coordinar</small><h3>{servicios[id].nombre}</h3><b>{precio(servicios[id].planes[0])}</b></div>
+<button class="cta" data-pedir={id}>Solicitar asesoría {id.toUpperCase()} ↗</button></aside>)}</div>
+</section>
+<Preguntas/>
+<section id="contacto"><small>04 &nbsp; / &nbsp; Contacto</small><h2>Cuéntame sobre tu canción</h2>
+<p>¿Tienes dudas sobre tu pedido? Coordinemos por WhatsApp.</p>
+<div class="actions"><a class="cta" href={whatsapp('Hola, tengo una consulta sobre Línea Melódica.')}>Abrir WhatsApp ↗</a><a href={'mailto:'+correo}>{correo}</a></div></section>
+<Pedido/>
+</main><footer>Línea Melódica &nbsp; / &nbsp; Con el respaldo de Teo Music Records</footer>
+</body></html>

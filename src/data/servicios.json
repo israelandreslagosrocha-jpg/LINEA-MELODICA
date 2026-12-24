@@ -1,0 +1,7 @@
+{
+  "melodia":{"nombre":"Línea melódica","planes":{"24":25000,"72":20000,"168":15000}},
+  "scd":{"nombre":"Asesoría para inscripción en SCD","planes":{"0":35000}},
+  "crin":{"nombre":"Asesoría para inscripción en CRIN","planes":{"0":20000}},
+  "esquema":{"nombre":"Esquema armónico de canción","planes":{"72":15000,"168":10000}},
+  "cuarteto":{"nombre":"Transcripción para cuarteto de voces","planes":{"72":60000,"168":45000}}
+}
