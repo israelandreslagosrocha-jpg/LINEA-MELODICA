@@ -12,14 +12,20 @@ jobs:
   probar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 24.13.0
           cache: npm
-      - run: npm ci
+      - name: Instalar dependencias
+        run: |
+          set -o pipefail
+          npm ci --no-audit --no-fund 2>&1 | tee "$RUNNER_TEMP/npm.log" || {
+            grep -i 'npm error' "$RUNNER_TEMP/npm.log" | head -8 | while read -r line; do echo "::error::$line"; done
+            exit 1
+          }
       - run: npm test
       - run: php -l hosting/opiniones.php && node hosting/test.mjs
       - run: npm run build
