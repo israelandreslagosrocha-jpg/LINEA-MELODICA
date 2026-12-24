@@ -1,0 +1,36 @@
+---
+import Seo from '../components/Seo.astro'
+import {guias} from '../data/guias.mjs'
+import {whatsapp,precio,plazo} from '../data/pedido.mjs'
+import servicios from '../data/servicios.json'
+import '@fontsource-variable/bricolage-grotesque/wght.css'
+import '@fontsource-variable/dm-sans/wght.css'
+import '../styles/site.css'
+export function getStaticPaths(){return guias.map(g=>({params:{guia:g.slug},props:{g}}))}
+const {g}=Astro.props
+const servicio=servicios[g.servicio as keyof typeof servicios]
+---
+<!doctype html>
+<html lang="es-CL"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<Seo titulo={g.titulo+' | Línea Melódica'} descripcion={g.descripcion} ruta={'/'+g.slug+'/'}/></head>
+<body><header><a class="brand" href="/">Línea Melódica</a><a href="/#tarifas">Tarifas ↗</a></header>
+<main><small>Guías de andresromusic</small><h1>{g.titulo}</h1>
+{g.bloques.map(([titulo,texto])=><div><h2>{titulo}</h2><p>{texto}</p></div>)}
+{g.slug==='partitura-scd-ddi-chile'&&<div><a href="https://scd.cl/sitio/wp-content/uploads/2026/01/declaracion_de_obra.pdf">Formulario de SCD ↗</a><br/><a href="https://www.propiedadintelectual.gob.cl/servicios/1-inscribe-obras">Inscripción de obras en el DDI ↗</a><br/><a href="/#asesorias">Ver asesorías y precios →</a></div>}
+<aside><small>Por canción · CLP</small><h2>{servicio.nombre}</h2>
+{Object.entries(servicio.planes).reverse().map(([h,n])=><p>{plazo[h]} · {precio(n)}</p>)}
+{g.servicio==='melodia'&&<p>Desde las 16:00 de Chile, confirmamos el horario de entrega express antes de cobrar.</p>}
+<a class="cta" href={whatsapp('Hola, quiero cotizar el servicio de '+servicio.nombre+'.')}>Consultar por WhatsApp ↗</a>
+</aside>
+<a href="/#muestra">Ver partituras y escuchar canciones →</a>
+{guias.filter(x=>x.slug!==g.slug).map(x=><div><a href={'/'+x.slug+'/'}>{x.titulo} →</a></div>)}
+</main></body></html>
+<style>
+main{width:min(88%,760px);margin:clamp(45px,8vw,100px) auto}
+h1{font-size:clamp(41px,7vw,84px);line-height:1.03;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,38px);line-height:1.13;margin:42px 0 12px}
+p{font-size:clamp(17px,2vw,20px);line-height:1.65;color:var(--muted)}
+main a:not(.cta){color:var(--copper)}
+aside{padding:clamp(20px,5vw,48px);border-radius:24px;background:var(--brown);margin:46px 0 28px}
+aside h2{margin-top:18px}
+</style>

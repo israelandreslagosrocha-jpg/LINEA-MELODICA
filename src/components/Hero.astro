@@ -1,8 +1,10 @@
 ---
+import servicios from '../data/servicios.json'
+import {precio} from '../data/pedido.mjs'
 import Score from './Score.astro'
 ---
 <section class="hero">
- <div class="title"><small>Transcripción musical</small>
+ <div class="title"><small>Transcripción musical en Chile</small>
  <h1>Tu música,<br/><em>escrita.</em></h1></div>
  <div class="stage">
   <video muted playsinline preload="none" poster="/onda.jpg" aria-label="Onda sonora de cobre"></video>
@@ -10,7 +12,7 @@ import Score from './Score.astro'
   <button id="animate">↻ &nbsp; Animar onda</button>
  </div>
  <div class="intro">
- <p>Soy <strong>andresromusic</strong>. Llevo más de 10 años transcribiendo líneas melódicas para artistas de todo Chile y de otros países.</p>
+ <p>Transcribo tu canción a partitura con melodía, acordes y letra desde <strong>{precio(servicios.melodia.planes[168])} CLP</strong>. Soy <strong>andresromusic</strong>. Llevo más de 10 años trabajando con artistas de Chile y otros países.</p>
  <div class="actions"><button type="button" class="cta" data-pedir="melodia">Quiero mi transcripción ↗</button><a href="#muestra" class="listen"><span>▶</span> Ver playlist</a></div>
  </div>
 </section>

@@ -1,4 +1,6 @@
 ---
+import Seo from '../components/Seo.astro'
+import {guias} from '../data/guias.mjs'
 import Testimonios from "../components/Testimonios.astro"
 import Preguntas from '../components/Preguntas.astro'
 import Pedido from '../components/Pedido.astro'
@@ -16,8 +18,8 @@ import '../styles/site.css'
 <!DOCTYPE html>
 <html lang="es-CL">
 <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Línea Melódica — Transcripción musical por andresromusic</title>
-<meta name="description" content="Transcripción de líneas melódicas para artistas de Chile y otros países. Consulta los plazos y cotiza con andresromusic."/>
+<Seo titulo="Transcripción musical en Chile | Línea Melódica" descripcion={`Pasa tu canción de audio a partitura con melodía, acordes y letra desde ${precio(servicios.melodia.planes[168])} CLP. Escucha trabajos reales y elige entrega en 24 horas, 3 días o una semana.`}/>
+<link rel="preload" href="/onda.jpg" as="image"/>
 </head>
 <body>
 <header><a class="brand" href="/" aria-label="Línea Melódica, inicio"><svg viewBox="0 0 44 44" width="40" aria-hidden="true">{[6,18,32,21,12,28,16,6].map((h,i)=><path d={`M${4+i*5} ${22-h/2}v${h}`} stroke="currentColor" stroke-width="3" stroke-linecap="round"/>)}</svg>Línea Melódica</a>
@@ -43,6 +45,9 @@ import '../styles/site.css'
 <button class="cta" data-pedir={id}>Solicitar asesoría {id.toUpperCase()} ↗</button></aside>)}</div>
 </section>
 <Preguntas/>
+<section id="guias"><small>Guías para artistas</small><h2>De audio a partitura</h2>
+{guias.map(g=><a href={'/'+g.slug+'/'}>{g.titulo} ↗</a>)}</section>
+<style>#guias a{display:flex;border-bottom:1px solid #fff3;padding:20px 0;color:var(--copper);font-size:clamp(19px,3vw,32px)}#guias a:hover{color:var(--paper)}</style>
 <section id="contacto"><small>04 &nbsp; / &nbsp; Contacto</small><h2>Cuéntame sobre tu canción</h2>
 <p>¿Tienes dudas sobre tu pedido? Coordinemos por WhatsApp.</p>
 <div class="actions"><a class="cta" href={whatsapp('Hola, tengo una consulta sobre Línea Melódica.')}>Abrir WhatsApp ↗</a><a href={'mailto:'+correo}>{correo}</a></div></section>

@@ -30,6 +30,7 @@ jobs:
       - run: npm run build
         env:
           PUBLIC_FLOWERS_URL: ${{ vars.PUBLIC_FLOWERS_URL }}
+      - run: node scripts/comprobar-seo.mjs
   publicar:
     needs: probar
     runs-on: ubuntu-latest

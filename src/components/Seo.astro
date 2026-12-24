@@ -1,0 +1,26 @@
+---
+import {sitio} from '../data/guias.mjs'
+import servicios from '../data/servicios.json'
+import {plazo} from '../data/pedido.mjs'
+const {titulo,descripcion,ruta='/'}=Astro.props
+const url=sitio+ruta
+const marca='Línea Melódica'
+const org={'@type':'Organization','@id':sitio+'/#marca',name:marca,url:sitio+'/'}
+const schema={'@context':'https://schema.org','@graph':[org,
+ {'@type':'WebSite','@id':sitio+'/#web',name:marca,url:sitio+'/',inLanguage:'es-CL',publisher:{'@id':org['@id']}},
+ {'@type':'WebPage',url,name:titulo,description:descripcion,inLanguage:'es-CL',isPartOf:{'@id':sitio+'/#web'}},
+ ...(ruta==='/'?Object.values(servicios).map(s=>({'@type':'Service',name:s.nombre,provider:{'@id':org['@id']},areaServed:'Chile',
+ offers:Object.entries(s.planes).map(([h,price])=>({'@type':'Offer',name:s.nombre+' · '+plazo[h],price,priceCurrency:'CLP',url:sitio+'/#tarifas'}))})):[])]}
+---
+<title>{titulo}</title>
+<meta name="description" content={descripcion}/>
+<link rel="canonical" href={url}/>
+<meta property="og:url" content={url}/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="es_CL"/>
+<meta property="og:site_name" content={marca}/>
+<meta property="og:title" content={titulo}/>
+<meta property="og:description" content={descripcion}/>
+<meta property="og:image" content={sitio+'/onda.jpg'}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<','\\u003c')}></script>
