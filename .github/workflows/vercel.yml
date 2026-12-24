@@ -1,0 +1,52 @@
+name: Línea Melódica
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: linea-melodica-produccion
+  cancel-in-progress: false
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.13.0
+          cache: npm
+      - name: Instalar dependencias
+        run: |
+          set -o pipefail
+          npm ci --no-audit --no-fund 2>&1 | tee "$RUNNER_TEMP/npm.log" || {
+            grep -i 'npm error' "$RUNNER_TEMP/npm.log" | head -8 | while read -r line; do echo "::error::$line"; done
+            exit 1
+          }
+      - run: npm test
+      - run: npm run build
+        env:
+          PUBLIC_FLOWERS_URL: ${{ vars.PUBLIC_FLOWERS_URL }}
+  publicar:
+    needs: probar
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_9JC7P0cVl2r64ao0xo2pqJ7a
+      VERCEL_PROJECT_ID: prj_V5LICVPcJC6MNGWugtTMwWHgdSaC
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.13.0
+      - run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::Falta el secreto VERCEL_TOKEN para automatizar la publicación"
+            exit 0
+          fi
+          npx --yes vercel@59.19.0 deploy --prod --yes --token "$VERCEL_TOKEN"

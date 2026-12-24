@@ -1,0 +1,8 @@
+privado/
+.env*
+propuestas/
+prueba*.mjs
+AGENTS.md
+ALCANCE.md
+hosting/
+supabase/

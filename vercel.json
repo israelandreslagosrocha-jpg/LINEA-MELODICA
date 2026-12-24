@@ -1,0 +1,1 @@
+{"framework":"astro","outputDirectory":"dist","buildCommand":"npm run build","installCommand":"npx --yes npm@11.6.2 ci --no-audit --no-fund"}
