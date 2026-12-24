@@ -8,7 +8,6 @@ import servicios from '../data/servicios.json'
 import {precio,plazo,whatsapp,correo} from '../data/pedido.mjs'
 import Hero from '../components/Hero.astro'
 import Ejemplo from '../components/Ejemplo.astro'
-const ejemplo=import.meta.env.PUBLIC_FLOWERS_URL?.trim()||process.env.PREVIEW_FLOWERS==='1'
 import Playlist from '../components/Playlist.astro'
 import '@fontsource-variable/bricolage-grotesque/wght.css'
 import '@fontsource-variable/dm-sans/wght.css'
@@ -23,7 +22,7 @@ import '../styles/site.css'
 </head>
 <body>
 <header><a class="brand" href="/" aria-label="Línea Melódica, inicio"><svg viewBox="0 0 44 44" width="40" aria-hidden="true">{[6,18,32,21,12,28,16,6].map((h,i)=><path d={`M${4+i*5} ${22-h/2}v${h}`} stroke="currentColor" stroke-width="3" stroke-linecap="round"/>)}</svg>Línea Melódica</a>
-<nav><a href="#testimonios">Opiniones</a><a href="#muestra">Playlist</a>{ejemplo && <a href="#ejemplo">Ejemplo</a>}<a href="#tarifas">Tarifas</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto ↗</a></nav></header>
+<nav><a href="#testimonios">Opiniones</a><a href="#muestra">Playlist</a><a href="#ejemplo">Ejemplo</a><a href="#tarifas">Tarifas</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto ↗</a></nav></header>
 <main><Hero/>
 <Testimonios/>
 <Playlist/>

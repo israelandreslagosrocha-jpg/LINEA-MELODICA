@@ -7,29 +7,47 @@ import Score from './Score.astro'
  <div class="title"><small>Transcripción musical en Chile</small>
  <h1>Tu música,<br/><em>escrita.</em></h1></div>
  <div class="stage">
-  <video muted playsinline preload="none" poster="/onda.jpg" aria-label="Onda sonora de cobre"></video>
+  <video src="/cobre-bucle.mp4" muted playsinline loop preload="metadata" poster="/onda.jpg" aria-label="Onda sonora de cobre"></video>
   <Score/>
-  <button id="animate">↻ &nbsp; Animar onda</button>
+  <button id="animate">Reproducir animación</button>
  </div>
  <div class="intro">
  <p>Transcribo tu canción a partitura con melodía, acordes y letra desde <strong>{precio(servicios.melodia.planes[168])} CLP</strong>. Soy <strong>andresromusic</strong>. Llevo más de 10 años trabajando con artistas de Chile y otros países.</p>
  <div class="actions"><button type="button" class="cta" data-pedir="melodia">Quiero mi transcripción ↗</button><a href="#muestra" class="listen"><span>▶</span> Ver playlist</a></div>
+ <a class="ejemplo-link" href="#ejemplo">Ver un ejemplo ↗</a>
  </div>
 </section>
 <script>
-const clip=document.querySelector('video')!;
-const trigger=document.querySelector<HTMLButtonElement>('#animate')!;
-trigger.onclick=async()=>{
- clip.parentElement!.classList.remove('final');
- trigger.disabled=true;
- if(!clip.src) clip.src='/cobre.mp4';
- clip.currentTime=0;
- clip.playbackRate=.65;
- try {await clip.play()} catch {trigger.disabled=false;trigger.textContent='Reintentar'}
+const stage=document.querySelector<HTMLElement>('.hero .stage')!
+const clip=stage.querySelector('video')!
+const trigger=stage.querySelector<HTMLButtonElement>('#animate')!
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let manual=motion.matches
+let visible=false
+clip.muted=true
+clip.playbackRate=.7
+function actualizar(){
+ const activo=visible&&!manual&&!document.hidden
+ trigger.textContent=manual?'Reproducir animación':'Pausar animación'
+ if(!activo){clip.pause();return}
+ clip.play().catch(error=>{
+  if(error.name!=='AbortError'){
+   manual=true
+   trigger.textContent='Reproducir animación'
+  }
+ })
 }
-clip.onended=()=>{
- clip.parentElement!.classList.add('final');
- trigger.disabled=false;
- trigger.textContent='↻  Repetir animación';
-}
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting&&entry.intersectionRatio>=.25
+ actualizar()
+},{threshold:[0,.25]}).observe(stage)
+trigger.onclick=()=>{manual=!manual;actualizar()}
+motion.onchange=()=>{manual=motion.matches;actualizar()}
+document.addEventListener('visibilitychange',actualizar)
+window.addEventListener('pageshow',actualizar)
+clip.ontimeupdate=()=>stage.classList.toggle('final',clip.currentTime>=1.4&&clip.currentTime<2.55)
 </script>
+<style>
+.ejemplo-link{color:var(--copper);margin-top:8px;text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+@media(max-width:540px){.ejemplo-link{display:flex;justify-content:center}}
+</style>

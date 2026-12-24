@@ -1,8 +1,5 @@
 ---
-import {readFileSync} from 'node:fs'
-const url=import.meta.env.PUBLIC_FLOWERS_URL?.trim()
-if(url&&!url.startsWith('https://res.cloudinary.com/dhgifjpkh/image/upload/'))throw Error('Revisar URL de la muestra')
-const imagen=url||(process.env.PREVIEW_FLOWERS==='1'?'data:image/png;base64,'+readFileSync('privado/flowers.png','base64'):'')
+const imagen='https://res.cloudinary.com/dhgifjpkh/image/upload/v1798149649/flowers_qq8gaf.png'
 const pasos=[
  ['Vista completa','Una partitura con espacio para leer','Dejamos aire entre los acordes, la melodía y la letra para que puedas seguir los tres a la vez. Selecciona un elemento para localizarlo en la partitura.',0,0,735,235],
  ['Título','Flowers','El título destaca en el centro de la página para que puedas identificar la canción de un vistazo.',270,30,184,42],
@@ -15,7 +12,7 @@ const pasos=[
  ['Letra','Cada sílaba bajo su nota','Las dos líneas numeradas corresponden a estrofas que comparten la melodía. Los guiones separan sílabas y las líneas horizontales muestran dónde se prolonga una sílaba.',134,183,180,42]
 ] as const
 ---
-{imagen && <section id="ejemplo" aria-labelledby="titulo-ejemplo">
+<section id="ejemplo" aria-labelledby="titulo-ejemplo">
 <small>Partitura de ejemplo · Flowers</small>
 <h2 id="titulo-ejemplo">Así se lee <em>tu canción</em></h2>
 <div class="papel">
@@ -33,7 +30,7 @@ const pasos=[
 </div>
 <button class="cta" data-pedir="melodia">Quiero mi transcripción ↗</button>
 </div>
-</section>}
+</section>
 <script>
 const ejemplo=document.querySelector<HTMLElement>('#ejemplo')
 if(ejemplo){

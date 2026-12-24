@@ -20,3 +20,7 @@ for(const url of urls){
 }
 for(const p of ['admin','opinion'])assert.ok(read(p+'/index.html').includes('noindex'))
 console.log('SEO verificado en '+urls.length+' páginas públicas')
+const portada=read('index.html')
+assert.ok(portada.includes('href="#ejemplo"') && portada.includes('id="ejemplo"'))
+assert.ok(portada.includes('flowers_qq8gaf.png'))
+assert.equal(portada.match(/data-area="/g)?.length,9)
