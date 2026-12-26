@@ -1,0 +1,36 @@
+<footer>
+  <aside aria-labelledby="harmonigrid">
+    <div class="compases" aria-hidden="true">
+      {['Am', 'F', 'C', 'G'].map(acorde => <span>{acorde}</span>)}
+    </div>
+    <div class="texto">
+      <small>HarmoniGrid · por andresromusic</small>
+      <h2 id="harmonigrid">¿Quieres crear tu propio esquema armónico?</h2>
+      <p>Una app para músicos y artistas. Ordena los acordes de tu canción por secciones, desde la intro hasta el último coro.</p>
+    </div>
+    <a class="unete" href="https://harmonigrid.app/">Únete a HarmoniGrid <span aria-hidden="true">↗</span></a>
+  </aside>
+  <div class="creditos">
+    <span>Línea Melódica · Con el respaldo de Teo Music Records</span>
+    <span>Sitio construido por <a href="https://www.lagosolutions.cl/">lagosolutions.cl <span aria-hidden="true">↗</span></a></span>
+  </div>
+</footer>
+<style>
+footer{padding-block:0 22px}
+aside,.creditos{display:flex;align-items:center;justify-content:space-between;gap:32px}
+aside{padding-block:clamp(40px,5vw,76px);border-bottom:1px solid #fff2}
+.compases{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;transform:rotate(-6deg)}
+.compases span{display:grid;place-items:center;width:52px;aspect-ratio:1;border-radius:10px;background:var(--brown);border:1px solid #ffab6844;color:var(--copper);font-size:20px;font-weight:700}
+.compases span:first-child{background:var(--orange);color:var(--black)}
+.texto{flex:1}
+small{letter-spacing:.12em}
+h2{font-size:clamp(30px,3vw,48px);max-width:24ch;color:var(--paper);margin-top:14px;text-wrap:balance}
+p{font-size:17px;line-height:1.55;max-width:62ch;margin:14px 0 0}
+.unete{border:1px solid var(--copper);color:var(--copper);padding:14px 22px;border-radius:40px;font-size:16px}
+.unete:hover,.unete:focus-visible{background:var(--copper);color:var(--black)}
+.creditos{padding-top:20px;flex-wrap:wrap;gap:4px 24px}
+.creditos a{color:var(--copper);gap:4px}
+.creditos a:hover{text-decoration:underline}
+@media(max-width:960px){.compases{display:none}}
+@media(max-width:720px){aside{align-items:flex-start;flex-direction:column;gap:22px}.creditos{line-height:1.5}small:before{display:none}}
+</style>

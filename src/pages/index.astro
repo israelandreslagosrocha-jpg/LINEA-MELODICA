@@ -1,4 +1,5 @@
 ---
+import Pie from "../components/Pie.astro"
 import Seo from '../components/Seo.astro'
 import {guias} from '../data/guias.mjs'
 import Testimonios from "../components/Testimonios.astro"
@@ -51,5 +52,5 @@ import '../styles/site.css'
 <p>¿Tienes dudas sobre tu pedido? Coordinemos por WhatsApp.</p>
 <div class="actions"><a class="cta" href={whatsapp('Hola, tengo una consulta sobre Línea Melódica.')}>Abrir WhatsApp ↗</a><a href={'mailto:'+correo}>{correo}</a></div></section>
 <Pedido/>
-</main><footer>Línea Melódica &nbsp; / &nbsp; Con el respaldo de Teo Music Records</footer>
+</main><Pie/>
 </body></html>
